@@ -349,5 +349,77 @@ const q = new URLSearchParams(location.search), keep = new URLSearchParams();
 if ([...keep].length) document.querySelectorAll("a.go").forEach(a => { a.href += "?" + keep.toString(); });
 }
 </script>
+
+<!-- Visitors inside Instagram's or Facebook's own browser: sign-up there loses the session when they go to read the confirmation mail.
+     On a tap of the sign-up button we try to hand the sign-up address to the phone's real browser, and always leave a way to carry on. -->
+<style>
+#ob-sheet{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(28,27,24,.55)}
+#ob-sheet.on{display:flex}
+#ob-card{width:100%;max-width:480px;max-height:100%;overflow-y:auto;background:#fffefb;color:#1c1b18;border-radius:16px 16px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#ob-card h2{font:700 20px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 8px}
+#ob-card p{margin:0 0 12px}
+#ob-card .ob-b{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:10px;border:1px solid #1c1b18;background:#1c1b18;color:#fff;font:700 16px system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;margin-top:10px;cursor:pointer}
+#ob-card .ob-b.quiet{background:transparent;color:#1c1b18}
+#ob-card .ob-said{min-height:22px;font-size:14px;color:#6b6760;margin:8px 0 0}
+</style>
+<div id="ob-sheet" role="dialog" aria-modal="true" aria-labelledby="ob-h">
+  <div id="ob-card">
+    <h2 id="ob-h">Open this in your browser</h2>
+    <p>You are inside Instagram's own browser. Sign-up works better in Chrome or Safari, because we mail you a link to confirm.</p>
+    <p id="ob-how">Tap the three dots at the top right, then <b>Open in external browser</b>.</p>
+    <button type="button" class="ob-b" id="ob-open">Open in my browser</button>
+    <button type="button" class="ob-b quiet" id="ob-copy">Copy the link</button>
+    <a class="ob-b quiet" id="ob-stay" href="https://app.digifoundersoffice.com/signup">Continue here</a>
+    <button type="button" class="ob-b quiet" id="ob-close">Not now</button>
+    <p class="ob-said" id="ob-said" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var ua = navigator.userAgent || "";
+  if (!/Instagram|Barcelona|FBAN|FBAV|FB_IAB|FB4A|FBIOS/i.test(ua)) return;          // every other browser: nothing changes
+  var android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua);
+  var HOST = "app.digifoundersoffice.com", PATH = "/signup";
+  var sheet = document.getElementById("ob-sheet"), said = document.getElementById("ob-said");
+  var target = "https://" + HOST + PATH;                                     // only ever our own sign-up address
+
+  function ours(href) {                                                      // the link as the page holds it, if it is ours
+    try { var u = new URL(href); return (u.protocol === "https:" && u.host === HOST && u.pathname === PATH) ? u : null; }
+    catch (e) { return null; }
+  }
+  function handOver() {
+    var u = new URL(target), rest = u.host + u.pathname + u.search.replace(/;/g, "%3B").replace(/#/g, "%23");   // a ; or # must never end the intent address
+    if (android) {
+      location.href = "intent://" + rest + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(target) + ";end";
+    } else if (ios) {
+      location.href = "x-safari-https://" + rest;
+      setTimeout(function () { if (!document.hidden) location.href = "instagram://extbrowser/?url=" + encodeURIComponent(target); }, 900);
+    }
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a || a.id === "ob-stay") return;
+    var u = ours(a.href);
+    if (!u) return;
+    e.preventDefault();
+    target = u.href;
+    document.getElementById("ob-stay").href = target;
+    if (android) document.getElementById("ob-how").innerHTML = "Tap the three dots at the top right, then <b>Open in Chrome</b>.";
+    said.textContent = "";
+    sheet.classList.add("on");
+    try { document.getElementById("ob-open").focus(); } catch (x) {}
+    handOver();
+  });
+  document.getElementById("ob-open").addEventListener("click", handOver);
+  document.getElementById("ob-copy").addEventListener("click", function () {
+    var done = function () { said.textContent = "Link copied. Paste it in Chrome or Safari."; };
+    var fail = function () { said.textContent = target; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(target).then(done, fail); else fail();
+  });
+  sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.classList.remove("on"); });
+  document.getElementById("ob-close").addEventListener("click", function () { sheet.classList.remove("on"); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.keyCode === 27) sheet.classList.remove("on"); });
+})();
+</script>
 </body>
 </html>

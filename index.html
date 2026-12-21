@@ -53,7 +53,9 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
 
 /* top bar */
 .top{border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.who{display:flex;flex-direction:column;line-height:1.2}
+.who small{font-size:12px;color:var(--muted)}
 .brand{font-weight:600;font-size:17px;letter-spacing:-.005em}
 .signin{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-weight:500;text-decoration:none}
 .signin:hover{text-decoration:underline}
@@ -65,18 +67,24 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
 .fine{margin-top:10px;font-size:14px;color:var(--muted)}
 
 /* first screen */
-.hero{padding:18px 0 32px}
-.hero .wrap{display:grid;gap:26px}
-.kicker{font-size:14px;font-weight:500;color:var(--muted)}
-.hero h1{margin-top:8px;font-size:34px;line-height:1.12;font-weight:600;letter-spacing:-.022em;max-width:14ch}
-.lead{margin-top:14px;font-size:16.5px;line-height:1.55;max-width:34em}
-.hero .cta{margin-top:20px}
+.hero{padding:14px 0 0}
+.hero h1{font-size:29px;line-height:1.1;font-weight:600;letter-spacing:-.025em}
+.nw{white-space:nowrap}
+.short{margin-top:8px;font-size:15.5px;line-height:1.45;max-width:30em}
+.go{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px;row-gap:6px;margin-top:14px}
+.go .cta{min-height:48px;padding:0 20px}
+.go .fine{margin-top:0}
+.stage{margin:16px calc(-1 * var(--gutter)) 0;padding:12px 12px 16px;background:var(--accent-soft)}
+.comp{position:relative;z-index:0;max-width:420px;margin:0 auto}
+.comp .app{position:relative;z-index:1;max-width:none}
+.letter{display:none}
+.lead-q{padding:16px 0 30px;color:var(--muted);font-size:15px;line-height:1.55;max-width:40em}
 
 /* the app frame */
 .app{display:flex;flex-direction:column;width:100%;max-width:390px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-frame);overflow:hidden;box-shadow:var(--frame-shadow);font-size:14px;line-height:1.4}
-.app-head{display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.app-head{display:flex;align-items:center;gap:12px;height:42px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}
 .app-head svg{flex:none;color:var(--muted)}
-.app-head b{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.app-head b{font-size:16px;font-weight:600;letter-spacing:-.01em}
 .strip{padding:7px 16px;background:var(--sunk);color:var(--muted);font-size:11.5px}
 .thread{padding:12px 14px 6px;display:grid;gap:10px}
 .me{justify-self:end;max-width:84%;padding:10px 13px;background:var(--accent);color:var(--on-accent);border-radius:14px 14px 4px 14px;font-size:14px;line-height:1.42}
@@ -93,11 +101,13 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
 .b-no{background:var(--card);color:var(--ink);border-color:#cfc9be}
 .compose{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 14px 14px;height:50px;padding:0 6px 0 14px;background:var(--card);border:1px solid #d8d2c7;border-radius:12px;color:var(--muted)}
 .compose .typed{display:none;color:var(--ink);font-size:13px;line-height:1.3;overflow:hidden;max-height:34px}
-.app.typing .ph{display:none}
-.app.typing .typed{display:block}
-.app.typing .typed::after{content:"";display:inline-block;width:1px;height:14px;margin-left:1px;vertical-align:-2px;background:var(--accent)}
-.app.play .me:not(.in),.app.play .ans:not(.in),.app.play .note:not(.in){display:none}
-.app.play .in{animation:arrive .45s ease both}
+.comp.typing .ph{display:none}
+.comp.typing .typed{display:block}
+.comp.typing .typed::after{content:"";display:inline-block;width:1px;height:14px;margin-left:1px;vertical-align:-2px;background:var(--accent)}
+.comp.play .me:not(.in),.comp.play .ans:not(.in),.comp.play .note:not(.in){display:none}
+.comp.play .app .in{animation:arrive .45s ease both}
+.letter{transition:opacity .55s ease,transform .55s ease}
+.comp.play .letter:not(.in){opacity:0;transform:translateX(-28px)}
 @keyframes arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .thread .note{justify-self:start;margin-top:-4px}
 .compose i{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);color:#a39e94;font-style:normal}
@@ -109,6 +119,23 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
 .i{display:block;flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
 .i-today{--ico:var(--ico-today)} .i-money{--ico:var(--ico-money)} .i-assistant{--ico:var(--ico-assistant)}
 .i-people{--ico:var(--ico-people)} .i-agreements{--ico:var(--ico-agreements)} .i-documents{--ico:var(--ico-documents)} .i-calendar{--ico:var(--ico-calendar)}
+
+/* the finished paper beside the chat (wide screens) */
+.letter{position:absolute;right:0;top:64px;width:340px;padding:24px 24px 26px 84px;background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:0 1px 2px rgba(28,27,24,.06),0 22px 44px -26px rgba(28,27,24,.30);font-size:13.5px;line-height:1.45}
+.letter::before{content:"";position:absolute;z-index:-1;inset:8px -8px -8px 8px;background:var(--sunk);border:1px solid var(--line);border-radius:3px}
+.lh{padding-bottom:9px;border-bottom:2px solid var(--accent);font-family:var(--serif);font-weight:600;font-size:15.5px;letter-spacing:.01em}
+.lh-rule{height:1px;margin-top:2px;background:var(--line)}
+.to{margin-top:14px}
+.to b{display:block;font-weight:600}
+.to span{color:var(--muted)}
+.letter h2{margin-top:12px;font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.25;letter-spacing:-.01em}
+.terms{margin-top:8px}
+.terms div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line)}
+.terms dt,.pay th{color:var(--muted);font-weight:400;text-align:left}
+.pay{width:100%;margin-top:12px;border-collapse:collapse;border-bottom:1px solid var(--line)}
+.pay tr{border-top:1px solid var(--line)}
+.pay th,.pay td{padding:6px 0;font-size:13.5px}
+.pay td{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
 
 /* the app's small filed note */
 .note{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 7px;border:1px solid var(--line);border-radius:6px;background:var(--sunk);color:var(--muted);font-size:12.5px;line-height:1.3;white-space:nowrap}
@@ -199,10 +226,23 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
 
 @media (min-width:880px){
   :root{--gutter:40px}
-  .hero{padding:64px 0 80px}
-  .hero .wrap{grid-template-columns:minmax(0,1fr) 390px;gap:72px;align-items:center}
-  .hero h1{font-size:54px;letter-spacing:-.03em}
-  .lead{font-size:18px;max-width:31em}
+  .hero{padding:24px 0 0;overflow:hidden}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:48px;align-items:center}
+  .hero h1{font-size:56px;line-height:1.05;letter-spacing:-.034em;max-width:9ch}
+  .short{margin-top:20px;font-size:18px;max-width:22em}
+  .go{margin-top:28px;column-gap:18px}
+  .go .cta{min-height:52px;padding:0 24px}
+  .stage{margin:0 min(-40px, calc(520px - 50vw)) 0 0;padding:36px 40px;border-radius:24px 0 0 24px}
+  .comp{max-width:none;margin:0}
+  .comp .app{width:400px;font-size:15px}
+  .app-head{height:52px}
+  .app-head b{font-size:19px}
+  .comp .me{font-size:15px;padding:11px 14px}
+  .comp .ans-t{font-size:17.5px}
+  .comp .rows div,.comp .rows dd{font-size:14px}
+  .comp .b{height:40px;font-size:14px}
+  .comp .app{margin:0 auto}
+  .lead-q{padding:26px 0 60px;font-size:17px}
   .sec{padding:80px 0}
   .sec h2{font-size:36px}
   .sec-body{margin-top:36px}
@@ -231,6 +271,10 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
   .mid,.end{display:flex;align-items:center;gap:20px}
   .mid .fine,.end .fine{margin-top:0}
 }
+@media (min-width:1200px){
+  .comp .app{margin:0}
+  .letter{display:block;padding-left:max(28px, calc(764px - 100%))}
+}
 @media (max-width:879px){.app .strip{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -240,52 +284,75 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
 
 <header class="top">
   <div class="wrap">
-    <span class="brand">Founders Office</span>
+    <span class="who"><span class="brand">Founders Office</span><small>For founders in India</small></span>
     <a class="signin" href="https://app.digifoundersoffice.com/login">Sign in</a>
   </div>
 </header>
 
 <main>
 <section class="hero">
-  <div class="wrap">
-    <div>
-      <p class="kicker">For founders in India</p>
-      <h1>Your whole back office, in one chat.</h1>
-      <p class="lead">Founders Office is an AI assistant for your back office. Tell it what you need in plain words. It drafts the offer letter, writes the agreement, records the bill and keeps the dates. Nothing goes out without you.</p>
-      <a class="cta" href="https://app.digifoundersoffice.com/signup">Create your office</a>
-      <p class="fine">Free. No card asked.</p>
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <h1>Your whole back office, <span class="nw">in one chat.</span></h1>
+      <p class="short">Tell it what you need. It does the paperwork. Nothing goes out without you.</p>
+      <div class="go">
+        <a class="cta" href="https://app.digifoundersoffice.com/signup">Create your office</a>
+        <p class="fine">Free. No card asked.</p>
+      </div>
     </div>
 
-    <figure class="app" id="demo" role="img" aria-label="You: Make an offer for Priya, marketing associate, 6 lakh a year, joining 4 Jan. Back: Offer letter for Priya. CTC ₹6,00,000. Take-home ₹44,000 a month. Employer PF ₹3,000. Probation 3 months. Send it. Not yet. Filed under People.">
-      <div class="app-head">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        <b>Assistant</b>
-      </div>
-      <div class="strip">AI makes mistakes. Always cross-verify.</div>
-      <div class="thread">
-        <p class="me">Make an offer for Priya, marketing associate, 6 lakh a year, joining 4 Jan.</p>
-        <div class="ans">
-          <p class="ans-t">Offer letter for Priya</p>
-          <dl class="rows">
-            <div><dt>CTC</dt><dd>₹6,00,000</dd></div>
-            <div><dt>Take-home</dt><dd>₹44,000 a month</dd></div>
-            <div><dt>Employer PF</dt><dd>₹3,000</dd></div>
+    <div class="stage">
+      <div class="comp" id="demo">
+        <figure class="app" role="img" aria-label="You: Make an offer for Priya, marketing associate, 6 lakh a year, joining 4 Jan. Back: Offer letter for Priya. CTC ₹6,00,000. Take-home ₹44,000 a month. Employer PF ₹3,000. Probation 3 months. Send it. Not yet. Filed under People.">
+          <div class="app-head">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <b>Assistant</b>
+          </div>
+          <div class="strip">AI makes mistakes. Always cross-verify.</div>
+          <div class="thread">
+            <p class="me">Make an offer for Priya, marketing associate, 6 lakh a year, joining 4 Jan.</p>
+            <div class="ans">
+              <p class="ans-t">Offer letter for Priya</p>
+              <dl class="rows">
+                <div><dt>CTC</dt><dd>₹6,00,000</dd></div>
+                <div><dt>Take-home</dt><dd>₹44,000 a month</dd></div>
+                <div><dt>Employer PF</dt><dd>₹3,000</dd></div>
+                <div><dt>Probation</dt><dd>3 months</dd></div>
+              </dl>
+              <div class="acts"><span class="b b-yes">Send it</span><span class="b b-no">Not yet</span></div>
+            </div>
+            <p class="note"><i class="i i-documents"></i>Filed under People</p>
+          </div>
+          <div class="compose"><span class="ph">Tell it what you need</span><span class="typed"></span><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></i></div>
+          <div class="bbar">
+            <span class="key"><i class="i i-today"></i>Today</span>
+            <span><i class="i i-money"></i>Money</span>
+            <span class="on"><i class="i i-assistant"></i>Assistant</span>
+            <span><i class="i i-people"></i>People</span>
+            <span><i class="i i-agreements"></i>Agreements</span>
+            <span><i class="i i-documents"></i>Documents</span>
+          </div>
+        </figure>
+        <figure class="letter" role="img" aria-label="Offer of employment. Your company. Priya, Marketing associate. Joining 4 Jan. Probation 3 months. CTC ₹6,00,000. Take-home ₹44,000 a month. Employer PF ₹3,000.">
+          <div class="lh">Your company</div>
+          <div class="lh-rule"></div>
+          <p class="to"><b>Priya</b><span>Marketing associate</span></p>
+          <h2>Offer of employment</h2>
+          <dl class="terms">
+            <div><dt>Joining</dt><dd>4 Jan</dd></div>
             <div><dt>Probation</dt><dd>3 months</dd></div>
           </dl>
-          <div class="acts"><span class="b b-yes">Send it</span><span class="b b-no">Not yet</span></div>
-        </div>
-        <p class="note"><i class="i i-documents"></i>Filed under People</p>
+          <table class="pay">
+            <tr><th scope="row">CTC</th><td>₹6,00,000</td></tr>
+            <tr><th scope="row">Take-home</th><td>₹44,000 a month</td></tr>
+            <tr><th scope="row">Employer PF</th><td>₹3,000</td></tr>
+          </table>
+        </figure>
       </div>
-      <div class="compose"><span class="ph">Tell it what you need</span><span class="typed"></span><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></i></div>
-      <div class="bbar">
-        <span class="key"><i class="i i-today"></i>Today</span>
-        <span><i class="i i-money"></i>Money</span>
-        <span class="on"><i class="i i-assistant"></i>Assistant</span>
-        <span><i class="i i-people"></i>People</span>
-        <span><i class="i i-agreements"></i>Agreements</span>
-        <span><i class="i i-documents"></i>Documents</span>
-      </div>
-    </figure>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="lead-q">Founders Office is an AI assistant for your back office. Tell it what you need in plain words. It drafts the offer letter, writes the agreement, records the bill and keeps the dates. Nothing goes out without you.</p>
   </div>
 </section>
 
@@ -474,7 +541,8 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
   if (!f || !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var me = f.querySelector('.me'), ans = f.querySelector('.ans'), note = f.querySelector('.note');
   var typed = f.querySelector('.typed'), text = me.textContent, i = 0;
-  f.style.minHeight = f.offsetHeight + 'px';
+  var app = f.querySelector('.app'), paper = f.querySelector('.letter');
+  app.style.minHeight = app.offsetHeight + 'px';
   f.classList.add('play', 'typing');
   function show(el, ms, done) { setTimeout(function () { el.classList.add('in'); if (done) done(); }, ms); }
   setTimeout(function step() {
@@ -483,8 +551,9 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
     setTimeout(function () {
       f.classList.remove('typing'); typed.textContent = '';
       show(me, 0);
-      show(ans, 700);
-      show(note, 1500, function () { setTimeout(function () { f.classList.remove('play'); f.style.minHeight = ''; }, 500); });
+      show(ans, 600);
+      show(note, 1200);
+      show(paper, 1500, function () { setTimeout(function () { f.classList.remove('play'); app.style.minHeight = ''; }, 650); });
     }, 300);
   }, 300);
 })();
@@ -543,7 +612,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
     e.preventDefault();
     target = u.href;
     document.getElementById("ob-stay").href = target;
-    if (android) document.getElementById("ob-how").innerHTML = "Tap the three dots at the top right, then <b>Open in Chrome</b>.";
+    if (android) document.getElementById("ob-how").innerHTML = "Instagram asks first. Tap <b>Continue</b> to open Chrome. If nothing shows, tap the three dots at the top right, then <b>Open in Chrome</b>.";
     said.textContent = "";
     sheet.classList.add("on");
     try { document.getElementById("ob-open").focus(); } catch (x) {}

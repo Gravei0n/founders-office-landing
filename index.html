@@ -152,6 +152,9 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
 .ex .pane{margin-top:10px;padding:12px 10px;background:var(--sunk);border-radius:14px;display:grid;gap:10px;font-size:14px;line-height:1.4}
 .ex .ans{width:100%}
 .ex .under{margin-top:10px;color:var(--muted);font-size:15px;line-height:1.5;max-width:36em}
+.ex .try{display:inline-flex;align-items:center;min-height:44px;margin-top:2px;font-weight:600;font-size:15px;text-decoration:none}
+.ex .try:hover{text-decoration:underline}
+.tap{cursor:pointer;-webkit-tap-highlight-color:rgba(15,107,102,.12)}
 .attach{justify-self:end;display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #d3cdc2;border-radius:14px 14px 4px 14px;background:var(--card);color:var(--muted);font-size:13.5px}
 .attach svg{flex:none;color:var(--accent)}
 .money-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
@@ -375,6 +378,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
           </div>
         </div>
         <p class="under">A numbered invoice on your letterhead. It goes to your customer only after your yes. Then it keeps track of who still owes you.</p>
+        <a class="try" href="https://app.digifoundersoffice.com/signup">Try this in your office &rarr;</a>
       </article>
 
       <article class="ex">
@@ -391,6 +395,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
           </div>
         </div>
         <p class="under">It asks what it does not know. It never guesses a blank. The other side accepts online with a one-time code.</p>
+        <a class="try" href="https://app.digifoundersoffice.com/signup">Try this in your office &rarr;</a>
       </article>
 
       <article class="ex">
@@ -407,6 +412,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
           </div>
         </div>
         <p class="under">Every bill lands on one list with its due date. At month end it packs them for your CA.</p>
+        <a class="try" href="https://app.digifoundersoffice.com/signup">Try this in your office &rarr;</a>
       </article>
 
       <article class="ex">
@@ -423,6 +429,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
           </div>
         </div>
         <p class="under">GST, TDS, licence renewals and probation ends sit on one calendar, each with where the date came from.</p>
+        <a class="try" href="https://app.digifoundersoffice.com/signup">Try this in your office &rarr;</a>
       </article>
 
     </div>
@@ -646,6 +653,31 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
       } catch (e) {}
     });
   }
+})();
+</script>
+<script>
+(function () {
+  // a tap anywhere on the top picture or on an example goes where its sign-up link goes
+  var busy = false;
+  function wire(box, link, name) {
+    if (!box || !link) return;
+    box.className += " tap";
+    box.addEventListener("click", function (e) {
+      if (busy) return;                                                      // our own link.click() coming back up
+      for (var n = e.target; n && n !== box; n = n.parentNode) if (n.nodeName === "A") return;   // a real link does its own work (no closest: old WebViews)
+      try { if (window.getSelection && String(window.getSelection())) return; } catch (x) {}   // text being selected
+      try {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: "card_tap", card: name });
+        if (window.clarity) window.clarity("event", "card_tap");
+      } catch (x) {}
+      busy = true;
+      try { link.click(); } finally { busy = false; }
+    });
+  }
+  wire(document.getElementById("demo"), document.querySelector(".hero .cta"), "top");
+  var ex = document.querySelectorAll(".ex");
+  for (var i = 0; i < ex.length; i++) wire(ex[i], ex[i].querySelector("a.try"), "example " + (i + 1));
 })();
 </script>
 </body>

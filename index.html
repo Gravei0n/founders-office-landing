@@ -580,7 +580,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
 <div id="ob-sheet" role="dialog" aria-modal="true" aria-labelledby="ob-h">
   <div id="ob-card">
     <h2 id="ob-h">Open this in your browser</h2>
-    <p>You are inside Instagram's own browser. Sign-up works better in Chrome or Safari, because we mail you a link to confirm.</p>
+    <p id="ob-line">You are inside this app's own browser. Signing up is easier in your browser: the link we mail you opens there.</p>
     <p id="ob-how">Tap the three dots at the top right, then <b>Open in external browser</b>.</p>
     <button type="button" class="ob-b" id="ob-open">Open in my browser</button>
     <button type="button" class="ob-b quiet" id="ob-copy">Copy the link</button>
@@ -594,6 +594,19 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
   var ua = navigator.userAgent || "";
   if (!/Instagram|Barcelona|FBAN|FBAV|FB_IAB|FB4A|FBIOS/i.test(ua)) return;          // every other browser: nothing changes
   var android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua);
+  // which app: the app's own rule (app/in_app_browser.py kind(), plan ruling R14): the first 512 characters, no case;
+  // Instagram, then Threads (Barcelona), then Messenger, then Facebook. None of them: no app is named, never Instagram.
+  var head = ua.slice(0, 512).toLowerCase();
+  var app = head.indexOf("instagram") >= 0 ? "Instagram" : head.indexOf("barcelona") >= 0 ? "Threads"
+    : /orca-android|messengerforios|messenger/.test(head) ? "Messenger" : /fban|fbav|fb_iab|fb4a|fbios/.test(head) ? "Facebook" : "";
+  var browser = android ? "Chrome" : ios ? "Safari" : "your browser";
+  try {                                                                      // the words of the app's sign-up strip (lane 872)
+    document.getElementById("ob-h").textContent = "Open this in " + browser;
+    document.getElementById("ob-line").textContent = "You are inside " + (app ? app + "'s" : "this app's") + " own browser. Signing up is easier in " + browser + ": the link we mail you opens there.";
+    if (android) document.getElementById("ob-how").innerHTML = "If " + (app || "this app") + " asks first, tap <b>Continue</b>. If nothing shows, tap the three dots at the top right, then <b>Open in Chrome</b>.";
+    else document.getElementById("ob-how").textContent = ios ? "If nothing happens, tap the three dots and choose to open it in Safari." : "Open this page in your phone's browser.";
+    if (android || ios) document.getElementById("ob-open").textContent = "Open in " + browser;
+  } catch (x) {}
   var HOST = "app.digifoundersoffice.com", PATH = "/signup";
   var sheet = document.getElementById("ob-sheet"), said = document.getElementById("ob-said");
   var target = "https://" + HOST + PATH;                                     // only ever our own sign-up address
@@ -608,7 +621,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
       location.href = "intent://" + rest + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(target) + ";end";
     } else if (ios) {
       location.href = "x-safari-https://" + rest;
-      setTimeout(function () { if (!document.hidden) location.href = "instagram://extbrowser/?url=" + encodeURIComponent(target); }, 900);
+      if (app === "Instagram") setTimeout(function () { if (!document.hidden) location.href = "instagram://extbrowser/?url=" + encodeURIComponent(target); }, 900);   // Instagram's own scheme, inside Instagram only
     }
   }
   document.addEventListener("click", function (e) {
@@ -619,7 +632,6 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
     e.preventDefault();
     target = u.href;
     document.getElementById("ob-stay").href = target;
-    if (android) document.getElementById("ob-how").innerHTML = "Instagram asks first. Tap <b>Continue</b> to open Chrome. If nothing shows, tap the three dots at the top right, then <b>Open in Chrome</b>.";
     said.textContent = "";
     sheet.classList.add("on");
     try { document.getElementById("ob-open").focus(); } catch (x) {}
@@ -627,7 +639,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
   });
   document.getElementById("ob-open").addEventListener("click", handOver);
   document.getElementById("ob-copy").addEventListener("click", function () {
-    var done = function () { said.textContent = "Link copied. Paste it in Chrome or Safari."; };
+    var done = function () { said.textContent = "Copied. Paste it into " + browser + "."; };
     var fail = function () { said.textContent = target; };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(target).then(done, fail); else fail();
   });

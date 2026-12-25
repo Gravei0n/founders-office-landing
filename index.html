@@ -565,96 +565,13 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
   }, 300);
 })();
 </script>
-<!-- Visitors inside Instagram's or Facebook's own browser: sign-up there loses the session when they go to read the confirmation mail.
-     On a tap of the sign-up button we try to hand the sign-up address to the phone's real browser, and always leave a way to carry on. -->
-<style>
-#ob-sheet{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(28,27,24,.55)}
-#ob-sheet.on{display:flex}
-#ob-card{width:100%;max-width:480px;max-height:100%;overflow-y:auto;background:#fffefb;color:#1c1b18;border-radius:16px 16px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-#ob-card h2{font:700 20px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 8px}
-#ob-card p{margin:0 0 12px}
-#ob-card .ob-b{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:10px;border:1px solid #1c1b18;background:#1c1b18;color:#fff;font:700 16px system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;margin-top:10px;cursor:pointer}
-#ob-card .ob-b.quiet{background:transparent;color:#1c1b18}
-#ob-card .ob-said{min-height:22px;font-size:14px;color:#6b6760;margin:8px 0 0}
-</style>
-<div id="ob-sheet" role="dialog" aria-modal="true" aria-labelledby="ob-h">
-  <div id="ob-card">
-    <h2 id="ob-h">Open this in your browser</h2>
-    <p id="ob-line">You are inside this app's own browser. Signing up is easier in your browser: the link we mail you opens there.</p>
-    <p id="ob-how">Tap the three dots at the top right, then <b>Open in external browser</b>.</p>
-    <button type="button" class="ob-b" id="ob-open">Open in my browser</button>
-    <button type="button" class="ob-b quiet" id="ob-copy">Copy the link</button>
-    <a class="ob-b quiet" id="ob-stay" href="https://app.digifoundersoffice.com/signup">Continue here</a>
-    <button type="button" class="ob-b quiet" id="ob-close">Not now</button>
-    <p class="ob-said" id="ob-said" aria-live="polite"></p>
-  </div>
-</div>
-<script>
-(function () {
-  var ua = navigator.userAgent || "";
-  if (!/Instagram|Barcelona|FBAN|FBAV|FB_IAB|FB4A|FBIOS/i.test(ua)) return;          // every other browser: nothing changes
-  var android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua);
-  // which app: the app's own rule (app/in_app_browser.py kind(), plan ruling R14): the first 512 characters, no case;
-  // Instagram, then Threads (Barcelona), then Messenger, then Facebook. None of them: no app is named, never Instagram.
-  var head = ua.slice(0, 512).toLowerCase();
-  var app = head.indexOf("instagram") >= 0 ? "Instagram" : head.indexOf("barcelona") >= 0 ? "Threads"
-    : /orca-android|messengerforios|messenger/.test(head) ? "Messenger" : /fban|fbav|fb_iab|fb4a|fbios/.test(head) ? "Facebook" : "";
-  var browser = android ? "Chrome" : ios ? "Safari" : "your browser";
-  try {                                                                      // the words of the app's sign-up strip (lane 872)
-    document.getElementById("ob-h").textContent = "Open this in " + browser;
-    document.getElementById("ob-line").textContent = "You are inside " + (app ? app + "'s" : "this app's") + " own browser. Signing up is easier in " + browser + ": the link we mail you opens there.";
-    if (android) document.getElementById("ob-how").innerHTML = "If " + (app || "this app") + " asks first, tap <b>Continue</b>. If nothing shows, tap the three dots at the top right, then <b>Open in Chrome</b>.";
-    else document.getElementById("ob-how").textContent = ios ? "If nothing happens, tap the three dots and choose to open it in Safari." : "Open this page in your phone's browser.";
-    if (android || ios) document.getElementById("ob-open").textContent = "Open in " + browser;
-  } catch (x) {}
-  var HOST = "app.digifoundersoffice.com", PATH = "/signup";
-  var sheet = document.getElementById("ob-sheet"), said = document.getElementById("ob-said");
-  var target = "https://" + HOST + PATH;                                     // only ever our own sign-up address
-
-  function ours(href) {                                                      // the link as the page holds it, if it is ours
-    try { var u = new URL(href); return (u.protocol === "https:" && u.host === HOST && u.pathname === PATH) ? u : null; }
-    catch (e) { return null; }
-  }
-  function handOver() {
-    var u = new URL(target), rest = u.host + u.pathname + u.search.replace(/;/g, "%3B").replace(/#/g, "%23");   // a ; or # must never end the intent address
-    if (android) {
-      location.href = "intent://" + rest + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(target) + ";end";
-    } else if (ios) {
-      location.href = "x-safari-https://" + rest;
-      if (app === "Instagram") setTimeout(function () { if (!document.hidden) location.href = "instagram://extbrowser/?url=" + encodeURIComponent(target); }, 900);   // Instagram's own scheme, inside Instagram only
-    }
-  }
-  document.addEventListener("click", function (e) {
-    var a = e.target.closest ? e.target.closest("a[href]") : null;
-    if (!a || a.id === "ob-stay") return;
-    var u = ours(a.href);
-    if (!u) return;
-    e.preventDefault();
-    target = u.href;
-    document.getElementById("ob-stay").href = target;
-    said.textContent = "";
-    sheet.classList.add("on");
-    try { document.getElementById("ob-open").focus(); } catch (x) {}
-    handOver();
-  });
-  document.getElementById("ob-open").addEventListener("click", handOver);
-  document.getElementById("ob-copy").addEventListener("click", function () {
-    var done = function () { said.textContent = "Copied. Paste it into " + browser + "."; };
-    var fail = function () { said.textContent = target; };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(target).then(done, fail); else fail();
-  });
-  sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.classList.remove("on"); });
-  document.getElementById("ob-close").addEventListener("click", function () { sheet.classList.remove("on"); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.keyCode === 27) sheet.classList.remove("on"); });
-})();
-</script>
 <script>
 (function () {
   // carry ad tags on to the app's sign-up page, and count the tap
   var names = ["utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid"], keep = [], q = null;
   try { q = new URLSearchParams(location.search); } catch (e) {}
   if (q) for (var i = 0; i < names.length; i++) { var v = q.get(names[i]); if (v) keep.push(encodeURIComponent(names[i]) + "=" + encodeURIComponent(v.slice(0, 150))); }
-  var links = document.querySelectorAll('a[href="https://app.digifoundersoffice.com/signup"]:not(#ob-stay)');
+  var links = document.querySelectorAll('a[href="https://app.digifoundersoffice.com/signup"]');
   for (var k = 0; k < links.length; k++) {
     if (keep.length) links[k].href += "?" + keep.join("&");
     links[k].addEventListener("click", function () {
